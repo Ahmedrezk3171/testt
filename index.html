@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title> MVM  </title>
+  <style>
+    :root {
+      --gold:#f2c94c;
+      --dark:#0b2545;
+      --pink:#efcfd8;
+      --light:#f6f7f9;
+      --accent:#ff4b4b;
+    }
+
+    body {
+      font-family:'Segoe UI',Tahoma,Arial;
+      background:#fff;
+      backdrop-filter: blur(8px);
+      margin:0;
+      padding:0;
+      color:#111;
+      height:100vh;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+    }
+
+    .container {
+      max-width:920px;
+      width:90%;
+      background:rgba(255,255,255,0.9);
+      border-radius:12px;
+      box-shadow:0 8px 30px rgba(10,20,40,.15);
+      overflow:hidden;
+      position:relative;
+    }
+
+    /* خلفية الصورة داخل الجدول */
+    .table-wrap {
+      position:relative;
+      padding:18px;
+      overflow:auto;
+      max-height:70vh;
+    }
+    .table-wrap::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 350px;
+  height: 350px;
+  background: url('mmm.jpg') no-repeat center center;
+  background-size: contain;
+  opacity: 0.45; /* خففناها شوي عشان الكلام يفضل واضح */
+  z-index: 2; /* أعلى من الجدول */
+  pointer-events: none; /* ما تمنع النقر أو التعديل */
+}
+
+
+    table {
+      width:100%;
+      border-collapse:collapse;
+      table-layout:fixed;
+      position:relative;
+      z-index:1;
+    }
+
+    th,td {
+      border:2px solid #333;
+      padding:8px 6px;
+      text-align:center;
+      vertical-align:middle;
+      background:rgba(255,255,255,0.85);
+    }
+
+    thead th {
+      background:var(--light);
+      font-weight:700;
+      color:#111;
+    }
+
+    .gold {background:linear-gradient(90deg,#fdf3d8,#f9e6b2);font-weight:700;color:#2b2b2b}
+    .pink {background:var(--pink)}
+    .gray {background:#e9ecef}
+
+    .total {color:var(--accent);font-weight:800}
+    .avg {color:#0563c1;font-weight:800}
+
+    .controls {
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      align-items:center;
+      padding:12px 18px;
+      background:#fbfbfb;
+      border-top:1px solid #eee;
+    }
+
+    button {
+      background:var(--dark);
+      color:#fff;
+      border:none;
+      padding:8px 12px;
+      border-radius:8px;
+      cursor:pointer;
+    }
+    button.secondary {background:#666}
+    button.danger {background:#b02a2a}
+    .note {font-size:13px;color:#444;margin-left:auto}
+
+    td[contenteditable] {background:rgba(255,255,255,0.85)}
+    td.number {font-weight:700}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header style="background:linear-gradient(90deg,#fff 0 60%,rgba(255,255,255,.6));padding:18px 20px;display:flex;align-items:center;gap:12px">
+      <div style="flex:1">
+        <h1 style="margin:0;font-size:20px;color:var(--dark)">أفضل مدرب في الطاقم — جدول شهر اكتوبر</h1>
+         </div>
+      <div style="text-align:left">
+        <p style="margin:0;font-weight:700;color:var(--dark)">Mafia Team crew</p>
+      </div>
+    </header>
+
+    <div class="table-wrap">
+      <table id="scoreTable">
+        <thead>
+          <tr>
+            <th>Manager</th>
+            <th colspan="3">Battle</th>
+            <th>Total</th>
+            <th>Average</th>
+            <th>حذف</th>
+          </tr>
+          <tr>
+            <th></th>
+            <th>First</th>
+            <th>Second</th>
+            <th>Third</th>
+            <th></th>
+            <th></th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="tbody">
+            <tr>
+              <td contenteditable>Profesor Ahmed</td>
+              <td contenteditable data-col="first">36</td>
+              <td contenteditable data-col="second"></td>
+              <td contenteditable data-col="third"></td>
+              <td class="total"></td>
+              <td class="avg"></td>
+              <td><button class="secondary" onclick="removeRow(this)">×</button></td>
+            </tr>
+            <tr>
+              <td contenteditable>Viper 10</td>
+              <td contenteditable data-col="first">55</td>
+              <td contenteditable data-col="second"></td>
+              <td contenteditable data-col="third"></td>
+              <td class="total"></td>
+              <td class="avg"></td>
+              <td><button class="secondary" onclick="removeRow(this)">×</button></td>
+            </tr>
+            <tr>
+              <td contenteditable>5aledkomanda</td>
+              <td contenteditable data-col="first">51</td>
+              <td contenteditable data-col="second"></td>
+              <td contenteditable data-col="third"></td>
+              <td class="total"></td>
+              <td class="avg"></td>
+              <td><button class="secondary" onclick="removeRow(this)">×</button></td>
+            </tr>
+            <tr>
+              <td contenteditable>Khaled Rega 15</td>
+              <td contenteditable data-col="first">56</td>
+              <td contenteditable data-col="second"></td>
+              <td contenteditable data-col="third"></td>
+              <td class="total"></td>
+              <td class="avg"></td>
+              <td><button class="secondary" onclick="removeRow(this)">×</button></td>
+            </tr>
+            <tr>
+              <td contenteditable>Salwan</td>
+              <td contenteditable data-col="first">49</td>
+              <td contenteditable data-col="second"></td>
+              <td contenteditable data-col="third"></td>
+              <td class="total"></td>
+              <td class="avg"></td>
+              <td><button class="secondary" onclick="removeRow(this)">×</button></td>
+            </tr>
+            <tr>
+              <td contenteditable>Mostafa Ramos</td>
+              <td contenteditable data-col="first">27</td>
+              <td contenteditable data-col="second"></td>
+              <td contenteditable data-col="third"></td>
+              <td class="total"></td>
+              <td class="avg"></td>
+              <td><button class="secondary" onclick="removeRow(this)">×</button></td>
+            </tr>
+            <tr>
+              <td contenteditable>Mohamed Ibrahim</td>
+              <td contenteditable data-col="first">49</td>
+              <td contenteditable data-col="second"></td>
+              <td contenteditable data-col="third"></td>
+              <td class="total"></td>
+              <td class="avg"></td>
+              <td><button class="secondary" onclick="removeRow(this)">×</button></td>
+            </tr>
+            <tr>
+              <td contenteditable>العووو واحد بس</td>
+              <td contenteditable data-col="first">58</td>
+              <td contenteditable data-col="second"></td>
+              <td contenteditable data-col="third"></td>
+              <td class="total"></td>
+              <td class="avg"></td>
+              <td><button class="secondary" onclick="removeRow(this)">×</button></td>
+            </tr>
+            <tr>
+              <td contenteditable>Ahmed rezk_2</td>
+              <td contenteditable data-col="first">58</td>
+              <td contenteditable data-col="second"></td>
+              <td contenteditable data-col="third"></td>
+              <td class="total"></td>
+              <td class="avg"></td>
+              <td><button class="secondary" onclick="removeRow(this)">×</button></td>
+            </tr>
+            <tr>
+              <td contenteditable>Ahmed Yousef</td>
+              <td contenteditable data-col="first">29</td>
+              <td contenteditable data-col="second"></td>
+              <td contenteditable data-col="third"></td>
+              <td class="total"></td>
+              <td class="avg"></td>
+              <td><button class="secondary" onclick="removeRow(this)">×</button></td>
+            </tr>
+            <tr>
+              <td contenteditable>Aboudaa</td>
+              <td contenteditable data-col="first">-</td>
+              <td contenteditable data-col="second"></td>
+              <td contenteditable data-col="third"></td>
+              <td class="total"></td>
+              <td class="avg"></td>
+              <td><button class="secondary" onclick="removeRow(this)">×</button></td>
+            </tr>
+            <tr>
+              <td contenteditable>Minlasta</td>
+              <td contenteditable data-col="first">-</td>
+              <td contenteditable data-col="second"></td>
+              <td contenteditable data-col="third"></td>
+              <td class="total"></td>
+              <td class="avg"></td>
+              <td><button class="secondary" onclick="removeRow(this)">×</button></td>
+            </tr>
+          </tbody>
+          
+      </table>
+
+      <div class="controls">
+        <button onclick="addRow()">+ إضافة صف جديد</button>
+      <button onclick="resetTable()" class="danger">إعادة تعيين</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function toNumber(v) {
+      if(!v) return 0;
+      v = String(v).trim();
+      return v == '' ? 0 : Number(v.replace(/[^0-9.-]/g,'')) || 0;
+    }
+
+    function autoCalc() {
+      document.querySelectorAll('#tbody tr').forEach(r => {
+        const f = toNumber(r.querySelector('[data-col="first"]').innerText);
+        const s = toNumber(r.querySelector('[data-col="second"]').innerText);
+        const t = toNumber(r.querySelector('[data-col="third"]').innerText);
+        const total = f + s + t;
+        const filled = ['first','second','third'].filter(c => r.querySelector(`[data-col="${c}"]`).innerText.trim() != '').length;
+        const avg = filled ? Math.round(total / filled * 10) / 10 : 0;
+        r.querySelector('.total').innerText = total || '';
+        r.querySelector('.avg').innerText = avg || '';
+      });
+    }
+
+    function addRow() {
+      const r = document.createElement('tr');
+      r.innerHTML = `
+        <td contenteditable>اسم جديد</td>
+        <td contenteditable data-col="first"></td>
+        <td contenteditable data-col="second"></td>
+        <td contenteditable data-col="third"></td>
+        <td class="total"></td>
+        <td class="avg"></td>
+        <td><button class='secondary' onclick='removeRow(this)'>×</button></td>
+      `;
+      document.getElementById('tbody').appendChild(r);
+    }
+
+    function removeRow(b) {
+      b.closest('tr').remove();
+      autoCalc();
+    }
+
+    function resetTable() {
+      if(confirm('هل تريد إعادة تعيين الجدول؟')) document.getElementById('tbody').innerHTML='';
+    }
+
+    function tableToJSON() {
+      return [...document.querySelectorAll('#tbody tr')].map(r => ({
+        name: r.cells[0].innerText.trim(),
+        first: r.cells[1].innerText.trim(),
+        second: r.cells[2].innerText.trim(),
+        third: r.cells[3].innerText.trim(),
+        total: r.cells[4].innerText.trim(),
+        avg: r.cells[5].innerText.trim()
+      }));
+    }
+
+    function downloadJSON() {
+      const b = new Blob([JSON.stringify(tableToJSON(),null,2)],{type:'application/json'});
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(b);
+      a.download = 'scores.json';
+      a.click();
+    }
+
+    function downloadCSV() {
+      const rows = tableToJSON(), csv = ['Manager,First,Second,Third,Total,Average'];
+      rows.forEach(r => csv.push(`${r.name},${r.first},${r.second},${r.third},${r.total},${r.avg}`));
+      const b = new Blob([csv.join('\n')],{type:'text/csv'});
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(b);
+      a.download = 'scores.csv';
+      a.click();
+    }
+
+    // حساب تلقائي مباشر
+    document.addEventListener('input', autoCalc);
+  </script>
+</body>
+</html>
